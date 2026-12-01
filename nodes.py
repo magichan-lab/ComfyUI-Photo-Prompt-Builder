@@ -52,6 +52,19 @@ def parse_image_tags(raw):
     return _parse_image_tags_with_title(raw)[0]
 
 
+def _available_title_photo_id(title):
+    existing_ids = set(list_photo_ids())
+    if title not in existing_ids:
+        return title
+    number = 1
+    while True:
+        suffix = f'({number})'
+        candidate = title[:24 - len(suffix)] + suffix
+        if candidate not in existing_ids:
+            return candidate
+        number += 1
+
+
 class Krea2ImageToTextSave:
     CATEGORY = 'prompt/photo'
     FUNCTION = 'process'
@@ -77,16 +90,19 @@ class Krea2ImageToTextSave:
             raise ValueError('photo_id must be a string')
         if not photo_id and title is not _MISSING_TITLE and not isinstance(title, str):
             raise ValueError('title must be a string when used as Photo ID')
-        chosen_id = photo_id or (title.replace(' ', '_') if title is not _MISSING_TITLE
+        title_derived = not photo_id and title is not _MISSING_TITLE
+        chosen_id = photo_id or (title.replace(' ', '_') if title_derived
                                  else datetime.now().strftime('%y%m%d%H%M%S'))
         if not PHOTO_ID_PATTERN.fullmatch(chosen_id):
             raise ValueError('Photo ID must be 1–24 allowed ASCII characters')
+        if title_derived:
+            chosen_id = _available_title_photo_id(chosen_id)
         if type(overwrite) is not bool:
             raise ValueError('overwrite must be a boolean')
         if save_mode == 'Auto':
             add_entries(values, photo_id=chosen_id, overwrite=overwrite, return_state=False)
         payload = {'entries': values, 'photo_id': chosen_id, 'overwrite': overwrite,
-                   'saved': save_mode == 'Auto'}
+                   'saved': save_mode == 'Auto', 'title_derived': title_derived}
         return {'ui': {'image_to_text': [payload]},
                 'result': (compose_prompt(values, {}), chosen_id)}
 

@@ -194,6 +194,12 @@ assert.ok(!Object.hasOwn(JSON.parse(save.options.body), 'limit'));
 assert.equal(JSON.parse(save.options.body).entries.subject, 'Entry 200');
 console.log('PASS: save payload omits the removed retention limit');
 
+photoWidget.value = 'photo(1)';
+await saveCurrent(node);
+const parenthesizedSave = calls.findLast(call => call.path.endsWith('/history') && call.options);
+assert.equal(JSON.parse(parenthesizedSave.options.body).photo_id, 'photo(1)');
+console.log('PASS: Photo ID accepts parentheses when saving');
+
 photoWidget.value = '';
 await saveCurrent(node);
 assert.equal(photoWidget.value, 'photo-1');

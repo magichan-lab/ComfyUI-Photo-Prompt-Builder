@@ -20,7 +20,7 @@ const cache = { photo_ids: {}, images: {} };
 let photoIdsLoaded = false;
 const nodes = new Set();
 const referenceNodes = new Set();
-const PHOTO_ID_RE = /^[A-Za-z0-9!#$%*+\-./:;=?@_~]{1,24}$/;
+const PHOTO_ID_RE = /^[A-Za-z0-9!#$%*()+\-./:;=?@_~]{1,24}$/;
 const SELECT_ID = '(Select Photo ID)';
 const EDITED_SUFFIX = ' [Edited]';
 const SEARCH_COLOR = '#b9c3d0';
@@ -706,7 +706,7 @@ async function saveCurrent(node) {
   try {
     const photoId = String(widget(node, 'photo_id')?.value ?? '');
     if (photoId && !PHOTO_ID_RE.test(photoId)) {
-      throw new Error('Photo ID must be 1–24 characters: A–Z, a–z, 0–9, or !#$%*+-./:;=?@_~');
+      throw new Error('Photo ID must be 1–24 characters: A–Z, a–z, 0–9, or !#$%*()+-./:;=?@_~');
     }
     const payload = {
       entries: getValues(node), enabled: getEnabled(node), photo_id: photoId,
@@ -750,7 +750,7 @@ function openRenamePhotoId(node) {
     const submit = async () => {
       const newId = input.value;
       if (!PHOTO_ID_RE.test(newId)) {
-        errorText.textContent = 'Photo ID must be 1–24 characters: A–Z, a–z, 0–9, or !#$%*+-./:;=?@_~.';
+        errorText.textContent = 'Photo ID must be 1–24 characters: A–Z, a–z, 0–9, or !#$%*()+-./:;=?@_~.';
         return;
       }
       if (Object.hasOwn(cache.photo_ids, newId)) {

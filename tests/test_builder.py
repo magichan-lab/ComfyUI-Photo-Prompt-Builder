@@ -197,6 +197,8 @@ class TestHistory(unittest.TestCase):
                 self.h.add_entries({'subject': 'B'}, photo_id=photo_id)
         self.assertEqual(self.h.read_history()['subject'], ['A'])
         self.h.add_entries({'subject': 'B'}, photo_id='a' * 24)
+        self.h.add_entries({'subject': 'Parenthesized'}, photo_id='photo(1)')
+        self.assertEqual(self.h.read_photo_id('photo(1)'), {'subject': 'Parenthesized'})
         with self.assertRaises(ValueError):
             self.h.add_entries({'subject': 'C'}, photo_id='unused', enabled={'subject': False})
         self.assertNotIn('C', self.h.read_history()['subject'])
@@ -400,12 +402,41 @@ class TestImageToTextSave(unittest.TestCase):
     def test_title_is_allowed_and_used_as_photo_id(self):
         raw = json.dumps({'title': 'A Photo Title', **self.entries})
         self.assertEqual(self.nodes.parse_image_tags(raw), self.entries)
-        with patch.object(self.nodes, 'add_entries') as add:
+        with patch.object(self.nodes, 'list_photo_ids', return_value=[]), patch.object(self.nodes, 'add_entries') as add:
             result = self.nodes.Krea2ImageToTextSave().process(raw, 'Auto')
         self.assertEqual(result['result'][1], 'A_Photo_Title')
         self.assertEqual(result['ui']['image_to_text'][0]['entries'], self.entries)
+        self.assertTrue(result['ui']['image_to_text'][0]['title_derived'])
         add.assert_called_once_with(self.entries, photo_id='A_Photo_Title',
                                     overwrite=False, return_state=False)
+
+    def test_title_photo_id_uses_next_free_suffix(self):
+        original_db = self.history.DB_FILE
+        with tempfile.TemporaryDirectory() as directory:
+            self.history.DB_FILE = Path(directory) / 'history.sqlite3'
+            try:
+                for photo_id in ('Naive_cat', 'Naive_cat(1)', 'Naive_cat(3)'):
+                    self.history.add_entries({'subject': photo_id}, photo_id=photo_id)
+                raw = json.dumps({'title': 'Naive cat', **self.entries})
+                node = self.nodes.Krea2ImageToTextSave()
+                manual = node.process(raw, 'Manual')
+                self.assertEqual(manual['result'][1], 'Naive_cat(2)')
+                self.assertFalse(manual['ui']['image_to_text'][0]['saved'])
+                auto = node.process(raw, 'Auto')
+                self.assertEqual(auto['result'][1], 'Naive_cat(2)')
+                self.assertEqual(self.history.read_photo_id('Naive_cat(2)'), {'subject': 'A person'})
+                self.assertEqual(node.process(raw, 'Manual')['result'][1], 'Naive_cat(4)')
+                self.assertEqual(node.process(raw, 'Manual', 'explicit')['result'][1], 'explicit')
+            finally:
+                self.history.DB_FILE = original_db
+
+    def test_title_suffix_stays_within_photo_id_limit(self):
+        title = 'a' * 24
+        with patch.object(self.nodes, 'list_photo_ids',
+                          return_value=[title, 'a' * 21 + '(1)']):
+            result = self.nodes.Krea2ImageToTextSave().process(
+                json.dumps({'title': title, **self.entries}), 'Manual')
+        self.assertEqual(result['result'][1], 'a' * 21 + '(2)')
 
     def test_external_photo_id_takes_precedence_over_title(self):
         raw = json.dumps({'title': 'Ignored Title', **self.entries})

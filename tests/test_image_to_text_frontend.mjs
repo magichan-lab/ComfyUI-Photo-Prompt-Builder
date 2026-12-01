@@ -71,6 +71,18 @@ await new Promise(resolve => setImmediate(resolve));
 assert.equal(requests[1].photo_id, 'title_2');
 assert.equal(node.imageToTextControls.status.textContent, 'Saved: title_2');
 
+photoWidget.value = '';
+node.onExecuted({ image_to_text: [{
+  entries: { subject: 'Cat' }, photo_id: 'Naive_cat(1)', overwrite: false,
+  saved: false, title_derived: true,
+}] });
+assert.equal(photoWidget.value, '');
+assert.equal(node.imageToTextControls.status.textContent, 'Ready to save: Naive_cat(1)');
+node.imageToTextControls.button.listeners.click();
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(requests[2].photo_id, 'Naive_cat(1)');
+assert.equal(photoWidget.value, '');
+
 for (const width of [410, 600, 360]) {
   node.size[0] = width;
   for (const callback of ['onDraw', 'afterResize']) {

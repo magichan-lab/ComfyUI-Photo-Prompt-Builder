@@ -28,7 +28,7 @@ async function save(node) {
   const pending = node.imageToTextPending;
   if (!pending || pending.saved) return;
   const button = node.imageToTextControls.button;
-  const photoId = photoIdWidget(node)?.value ?? pending.photo_id;
+  const photoId = photoIdWidget(node)?.value || pending.photo_id;
   button.disabled = true;
   try {
     let response = await api.fetchApi(PATH, {
@@ -51,7 +51,9 @@ async function save(node) {
     if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
     pending.saved = true;
     const photoWidget = photoIdWidget(node);
-    if (photoWidget) photoWidget.value = result.saved_photo_id;
+    if (photoWidget && (!pending.title_derived || photoWidget.value)) {
+      photoWidget.value = result.saved_photo_id;
+    }
     node.imageToTextControls.status.textContent = `Saved: ${result.saved_photo_id}`;
     refreshPhotoIds();
   } catch (error) {
@@ -112,7 +114,7 @@ app.registerExtension({
         if (!payload || !payload.entries) return executed;
         this.imageToTextPending = payload;
         const photoWidget = photoIdWidget(this);
-        if (photoWidget) photoWidget.value = payload.photo_id;
+        if (photoWidget && !payload.title_derived) photoWidget.value = payload.photo_id;
         preview.value = describe(payload.entries);
         status.textContent = `${payload.saved ? 'Saved' : 'Ready to save'}: ${payload.photo_id}`;
         button.disabled = payload.saved;

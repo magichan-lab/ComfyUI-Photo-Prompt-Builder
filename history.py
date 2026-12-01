@@ -9,7 +9,7 @@ from pathlib import Path
 FIELDS = ('subject', 'appearance', 'hair_makeup', 'pose', 'expression',
           'environment', 'composition', 'lighting', 'finishing')
 MAX_TEXT_LENGTH = 8000
-PHOTO_ID_PATTERN = re.compile(r'[A-Za-z0-9!#$%*+\-./:;=?@_~]{1,24}\Z', re.ASCII)
+PHOTO_ID_PATTERN = re.compile(r'[A-Za-z0-9!#$%*()+\-./:;=?@_~]{1,24}\Z', re.ASCII)
 DATA_DIR = Path(__file__).resolve().parent / 'data'
 DB_FILE = DATA_DIR / 'prompt_history.sqlite3'
 FILE = DATA_DIR / 'prompt_history.json'  # Legacy source; never modified by migration.
@@ -267,7 +267,7 @@ def import_data(data):
 
 def _validate_photo_id(photo_id):
     if not isinstance(photo_id, str) or not PHOTO_ID_PATTERN.fullmatch(photo_id):
-        raise ValueError('Photo ID must be 1–24 characters: A–Z, a–z, 0–9, or !#$%*+-./:;=?@_~')
+        raise ValueError('Photo ID must be 1–24 characters: A–Z, a–z, 0–9, or !#$%*()+-./:;=?@_~')
 
 
 def _has_id(conn, photo_id):
