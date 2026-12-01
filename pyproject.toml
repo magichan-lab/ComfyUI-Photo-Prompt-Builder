@@ -18,3 +18,8 @@ Documentation = "https://github.com/magichan-lab/ComfyUI-Photo-Prompt-Builder#re
 [tool.comfy]
 PublisherId = "magichan"
 DisplayName = "Krea2 Photo Prompt Builder"
+
+[dependency-groups]
+dev = [
+    "pillow>=10.4",
+]

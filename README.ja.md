@@ -35,6 +35,8 @@ ComfyUI内部でのノードIDは`MagichanLab_Krea2PhotoPromptBuilder`と`Magich
 
 Qwen3.5-9Bを使う場合は、[Image2Textワークフロー](workflows/Qwen3.5-9B-Image2Text.json)をComfyUIへドラッグ＆ドロップできます。ComfyUI標準の`CLIPLoader`と`TextGenerate`から、この保存ノードへ接続済みです。[Comfy-Org配布のモデル](https://huggingface.co/Comfy-Org/Qwen3.5/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors)を`ComfyUI/models/text_encoders/`に配置し、`Load Image`で分析する画像を選択して実行してください。初期設定は`Manual`なので、結果を確認してから保存ノードの**Save**を押します。モデルファイルはワークフローに含まれません。
 
+既存の単純な文章やカンマ区切りのプロンプトを変換する場合は、[Text2Textワークフロー](workflows/Qwen3.5-9B-Text2Text.json)をComfyUIへ読み込んでください。同じQwen3.5-9Bモデルを使用します。**1. Source prompt (edit here)** のテキスト欄に元プロンプトだけを入力します。標準の**Concatenate Text**ノードが固定の変換指示と元プロンプトを結合して**Generate Text**へ渡します。変換指示ノードは折りたたんであり、必要に応じて展開して編集できます。モデルが内容を9項目へ整理して`title`付きJSONを生成し、同じ**Krea2 Image to Text Save**へ渡します。画像は不要です。初期設定の`Manual`では、生成JSONと項目を確認してから**Save**を押してください。
+
 ```json
 {"subject":"A person","appearance":"White shirt","hair_makeup":"","pose":"Standing","expression":"","environment":"","composition":"","lighting":"Soft side light","finishing":""}
 ```
@@ -169,7 +171,7 @@ curl -fS -X POST -H 'Content-Type: application/json' --data-binary @photo-prompt
 
 ## テスト
 
-リポジトリのルートから`python -m unittest discover -s tests -v`を実行します。フロントエンドのアダプター検証は`node tests/test_frontend.mjs`で実行できます。
+Pythonテスト用のPillowはuvの開発用依存関係です。リポジトリのルートで`uv sync --dev`を実行し、`uv run --dev python -m unittest discover -s tests -v`でテストします。フロントエンドのアダプター検証は`node tests/test_frontend.mjs`で実行できます。
 
 レイアウトの検証は、ルートで`python3 -m http.server 8000`を実行し、ブラウザーで`http://localhost:8000/tests/test_frontend_layout.html`を開きます。通常・参照ノードのPhoto ID欄の幅、候補リストとサムネイルの重なり順、ズーム時の位置、狭いノードでのAdditional Prompt欄、選択と閉じる操作を検証します。
 
