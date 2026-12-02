@@ -37,11 +37,13 @@ Qwen3.5-9Bを使う場合は、[Image2Textワークフロー](workflows/Qwen3.5-
 
 既存の単純な文章やカンマ区切りのプロンプトを変換する場合は、[Text2Textワークフロー](workflows/Qwen3.5-9B-Text2Text.json)をComfyUIへ読み込んでください。同じQwen3.5-9Bモデルを使用します。**1. Source prompt (edit here)** のテキスト欄に元プロンプトだけを入力します。標準の**Concatenate Text**ノードが固定の変換指示と元プロンプトを結合して**Generate Text**へ渡します。変換指示ノードは折りたたんであり、必要に応じて展開して編集できます。モデルが内容を9項目へ整理して`title`付きJSONを生成し、同じ**Krea2 Image to Text Save**へ渡します。画像は不要です。初期設定の`Manual`では、生成JSONと項目を確認してから**Save**を押してください。
 
+`tags_json`のJSONエラーが出た場合は、`Converted JSON`に表示された生成結果を確認してください。JSON全体がMarkdownのコードブロックで囲まれている場合や、外側の`{`・`}`だけが欠けている場合は、保存ノードが完全なJSONへ補正できたときだけ受け付けます。空欄、途中で切れたJSON、JSON以外の文章が混じる場合は、モデルや`Generate Text`の設定を見直して再実行してください。ワークフローに指定した公式モデル以外の改変・量子化モデルでは、出力形式が異なることがあります。
+
 ```json
 {"subject":"A person","appearance":"White shirt","hair_makeup":"","pose":"Standing","expression":"","environment":"","composition":"","lighting":"Soft side light","finishing":""}
 ```
 
-入力は`tags_json`（STRING）、`save_mode`（`Auto`または`Manual`、初期値`Manual`）、`photo_id`（STRINGの文字入力欄。空欄ならJSONの`title`のスペースを`_`に置換して使用し、`title`がなければ実行時刻の`yymmddHHMMSS`を使用）、`overwrite`（BOOLEAN、初期値Off）です。`tags_json`は全9キーが必要で、`title`キーも追加できます。9項目の値はそれぞれ最大8000文字の文字列です。`title`から作るIDにも既存の最大24文字・使用可能文字の制限が適用されます。`title`由来のIDが既に使われている場合は、空いている最小の番号を`(1)`、`(2)`のように末尾へ付けます。24文字を超える場合は、番号の分だけ元のIDの末尾を短くします。この場合、画面の`photo_id`入力欄は空欄のままになり、保存に使うIDは結果欄に表示されます。すべて空の場合や不正なJSONの場合は保存せずエラーにします。出力は結合済みの`prompt`（STRING）と`photo_id`（STRING）です。手動モードの`photo_id`出力は保存前の予定IDです。
+入力は`tags_json`（STRING）、`save_mode`（`Auto`または`Manual`、初期値`Manual`）、`photo_id`（STRINGの文字入力欄。空欄ならJSONの`title`からIDを生成し、`title`がなければ実行時刻の`yymmddHHMMSS`を使用）、`overwrite`（BOOLEAN、初期値Off）です。`tags_json`は全9キーが必要で、`title`キーも追加できます。9項目の値はそれぞれ最大8000文字の文字列です。`title`から作るIDはASCIIへ正規化し、使用できない文字を`_`に置き換えて最大24文字に短縮します。正規化後に文字が残らない場合は実行時刻を使います。`title`由来のIDが既に使われている場合は、空いている最小の番号を`(1)`、`(2)`のように末尾へ付けます。24文字を超える場合は、番号の分だけ元のIDの末尾を短くします。この場合、画面の`photo_id`入力欄は空欄のままになり、保存に使うIDは結果欄に表示されます。`photo_id`を明示入力した場合は従来どおり最大24文字・使用可能文字の制限を厳密に検証します。すべて空の場合や不正なJSONの場合は保存せずエラーにします。出力は結合済みの`prompt`（STRING）と`photo_id`（STRING）です。手動モードの`photo_id`出力は保存前の予定IDです。
 
 `Auto`はワークフロー実行時に共有SQLite履歴へ保存します。`Manual`は実行結果をノード内に表示し、**Save**ボタンを押した時だけ保存します。画面に表示された内容とIDを保存するため、入力変更後はワークフローを再実行してください。既存Photo IDと内容が異なる場合、`overwrite`がOffなら自動モードはエラー、手動モードはSave時に上書きを確認します。保存したIDは参照ノードから再利用できます。空欄の場合、同じ秒に複数回実行するとIDが重複する可能性があります。同じIDへ更新する場合は`photo_id`を指定してください。現在のサムネイル自動保存はビルダーノード経由の生成を対象としており、この保存ノードからは行いません。
 

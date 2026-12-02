@@ -1,5 +1,7 @@
 """ComfyUI nodes for editing and reading photographic prompts."""
 import json
+import re
+import unicodedata
 from datetime import datetime
 
 from .history import FIELDS, MAX_TEXT_LENGTH, PHOTO_ID_PATTERN, add_entries, list_photo_ids, read_photo_id
@@ -32,10 +34,32 @@ def _parse_image_tags_with_title(raw):
     """Validate one VLM response before it can enter shared history."""
     if not isinstance(raw, str):
         raise ValueError('tags_json must be a JSON string')
+    if not raw.strip():
+        raise ValueError('tags_json is empty; check the Generate Text generated_text preview')
+    raw = raw.strip()
+    fence = re.fullmatch(r'```(?:json)?[ \t]*\r?\n(?P<body>.*?)\r?\n```', raw,
+                         flags=re.DOTALL | re.IGNORECASE)
+    if fence:
+        raw = fence.group('body')
     try:
         values = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise ValueError(f'tags_json must contain one JSON object: {exc.msg}') from exc
+        repaired = None
+        first_key = re.match(r'"([^"\\]+)"\s*:', raw)
+        if first_key and first_key.group(1) in (*FIELDS, 'title'):
+            repaired = '{' + raw
+        elif raw.startswith('{') and not raw.endswith('}'):
+            repaired = raw
+        if repaired is not None and not repaired.endswith('}'):
+            repaired += '}'
+        try:
+            values = json.loads(repaired) if repaired is not None else None
+        except json.JSONDecodeError:
+            values = None
+        if values is None:
+            preview = repr(raw.lstrip()[:160])
+            raise ValueError(f'tags_json must contain one JSON object: {exc.msg}; '
+                             f'generated_text starts with {preview}') from exc
     if not isinstance(values, dict) or set(values) - {'title'} != set(FIELDS):
         raise ValueError('tags_json must contain the nine photo prompt fields and optional title')
     if any(not isinstance(values[field], str) or len(values[field]) > MAX_TEXT_LENGTH
@@ -65,6 +89,14 @@ def _available_title_photo_id(title):
         number += 1
 
 
+def _title_photo_id(title):
+    ascii_title = unicodedata.normalize('NFKD', title).encode('ascii', 'ignore').decode('ascii')
+    sanitized = ''.join(character if PHOTO_ID_PATTERN.fullmatch(character) else '_'
+                        for character in ascii_title)
+    sanitized = re.sub(r'_+', '_', sanitized).strip('_')[:24].rstrip('_')
+    return sanitized or datetime.now().strftime('%y%m%d%H%M%S')
+
+
 class Krea2ImageToTextSave:
     CATEGORY = 'prompt/photo'
     FUNCTION = 'process'
@@ -91,7 +123,7 @@ class Krea2ImageToTextSave:
         if not photo_id and title is not _MISSING_TITLE and not isinstance(title, str):
             raise ValueError('title must be a string when used as Photo ID')
         title_derived = not photo_id and title is not _MISSING_TITLE
-        chosen_id = photo_id or (title.replace(' ', '_') if title_derived
+        chosen_id = photo_id or (_title_photo_id(title) if title_derived
                                  else datetime.now().strftime('%y%m%d%H%M%S'))
         if not PHOTO_ID_PATTERN.fullmatch(chosen_id):
             raise ValueError('Photo ID must be 1–24 allowed ASCII characters')

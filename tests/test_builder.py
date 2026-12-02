@@ -399,6 +399,31 @@ class TestImageToTextSave(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.nodes.parse_image_tags(invalid)
 
+    def test_json_validation_explains_empty_and_non_json_model_output(self):
+        with self.assertRaisesRegex(ValueError, 'tags_json is empty'):
+            self.nodes.parse_image_tags('  \n')
+        with self.assertRaisesRegex(ValueError, "generated_text starts with '<think>"):
+            self.nodes.parse_image_tags('<think>analysis</think>')
+
+    def test_json_validation_accepts_only_complete_json_fence(self):
+        for raw in (f'```json\n{self.raw}\n```', f'```\n{self.raw}\n```',
+                    f'  ```JSON\r\n{self.raw}\r\n```  '):
+            with self.subTest(raw=raw):
+                self.assertEqual(self.nodes.parse_image_tags(raw), self.entries)
+        with self.assertRaises(ValueError):
+            self.nodes.parse_image_tags(f'```json\n{self.raw}\n```\nextra text')
+
+    def test_json_validation_repairs_only_missing_outer_braces(self):
+        body = self.raw[1:-1]
+        titled_body = json.dumps({'title': 'Parisian Street Portrait', **self.entries})[1:-1]
+        for raw in (body, body + '}', '{' + body, titled_body + '}'):
+            with self.subTest(raw=raw):
+                self.assertEqual(self.nodes.parse_image_tags(raw), self.entries)
+        for raw in (body + ' trailing text', '"title": "incomplete",',
+                    body + '}, {"subject": "extra"}', '{' + body[:-10]):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                self.nodes.parse_image_tags(raw)
+
     def test_title_is_allowed_and_used_as_photo_id(self):
         raw = json.dumps({'title': 'A Photo Title', **self.entries})
         self.assertEqual(self.nodes.parse_image_tags(raw), self.entries)
@@ -442,17 +467,31 @@ class TestImageToTextSave(unittest.TestCase):
         raw = json.dumps({'title': 'Ignored Title', **self.entries})
         result = self.nodes.Krea2ImageToTextSave().process(raw, 'Manual', 'external-1')
         self.assertEqual(result['result'][1], 'external-1')
-
-    def test_invalid_title_photo_id_is_rejected_when_used(self):
-        raw = json.dumps({'title': 'Invalid & Title', **self.entries})
         with self.assertRaisesRegex(ValueError, 'Photo ID'):
-            self.nodes.Krea2ImageToTextSave().process(raw)
+            self.nodes.Krea2ImageToTextSave().process(raw, 'Manual', 'invalid & id')
+
+    def test_title_photo_id_normalizes_model_output(self):
+        raw = json.dumps({'title': 'Invalid & Title', **self.entries})
+        result = self.nodes.Krea2ImageToTextSave().process(raw)
+        self.assertEqual(result['result'][1], 'Invalid_Title')
+        long_title = json.dumps({'title': 'A very long photographic title', **self.entries})
+        result = self.nodes.Krea2ImageToTextSave().process(long_title)
+        self.assertEqual(result['result'][1], 'A_very_long_photographic')
+        fullwidth_title = json.dumps({'title': 'Ｐｏｒｔｒａｉｔ', **self.entries})
+        result = self.nodes.Krea2ImageToTextSave().process(fullwidth_title)
+        self.assertEqual(result['result'][1], 'Portrait')
         result = self.nodes.Krea2ImageToTextSave().process(raw, 'Manual', 'external-1')
         self.assertEqual(result['result'][1], 'external-1')
-        for title in ('', None):
-            with self.subTest(title=title), self.assertRaises(ValueError):
-                self.nodes.Krea2ImageToTextSave().process(
-                    json.dumps({'title': title, **self.entries}))
+        with patch.object(self.nodes, 'datetime') as clock:
+            clock.now.return_value.strftime.return_value = '261202040000'
+            for title in ('', '日本語'):
+                with self.subTest(title=title):
+                    result = self.nodes.Krea2ImageToTextSave().process(
+                        json.dumps({'title': title, **self.entries}))
+                    self.assertEqual(result['result'][1], '261202040000')
+        with self.assertRaisesRegex(ValueError, 'title must be a string'):
+            self.nodes.Krea2ImageToTextSave().process(
+                json.dumps({'title': None, **self.entries}))
 
     def test_manual_does_not_save_until_button_action(self):
         with patch.object(self.nodes, 'add_entries') as add:
