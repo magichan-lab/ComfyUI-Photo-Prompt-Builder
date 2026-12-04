@@ -1,7 +1,7 @@
 {
   "revision": 0,
-  "last_node_id": 8,
-  "last_link_id": 5,
+  "last_node_id": 9,
+  "last_link_id": 6,
   "nodes": [
     {
       "id": 1,
@@ -51,7 +51,8 @@
         "qwen3.5_9b_bf16.safetensors",
         "stable_diffusion",
         "default"
-      ]
+      ],
+      "title": "Qwen3.5-9B model"
     },
     {
       "id": 2,
@@ -97,13 +98,14 @@
       "widgets_values": [
         "",
         "image"
-      ]
+      ],
+      "title": "1. Source image (select here)"
     },
     {
       "id": 3,
       "type": "TextGenerate",
       "pos": [
-        500,
+        520,
         0
       ],
       "size": [
@@ -124,6 +126,14 @@
           "shape": 7,
           "type": "IMAGE",
           "link": 2
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 6
         }
       ],
       "outputs": [
@@ -149,7 +159,7 @@
         "Node name for S&R": "TextGenerate"
       },
       "widgets_values": [
-        "Analyze the input photograph and return exactly one valid JSON object. Output JSON only: no Markdown fences, introduction, explanation, or text after the object. Use exactly these ten keys in this order, with string values: \"title\", \"subject\", \"appearance\", \"hair_makeup\", \"pose\", \"expression\", \"environment\", \"composition\", \"lighting\", \"finishing\". Choose a title that reflects the impression of the photograph. Make the title 1 to 32 characters long; use only ASCII letters, digits, and these permitted half-width symbols: ! # $ % * ( ) + - . / : ; = ? @ _ ~. Use underscores (_) instead of spaces in the title. Write concise, concrete English descriptions useful as a photographic image-generation prompt. Describe only details visible in the image; do not invent identity, intent, camera model, lens focal length, or editing settings. Put the main subject and visible attributes in subject; clothing and accessories in appearance; hair and makeup in hair_makeup; body position and action in pose; visible facial expression in expression; setting and background in environment; framing, viewpoint, and depth of field in composition; visible light quality, direction, and color in lighting; and observable color grading or photographic finish in finishing. Use an empty string when a photo prompt category cannot be determined. Include the title and all nine photo prompt fields even when some field values are empty. Escape quotation marks and newlines inside JSON strings.",
+        "",
         1024,
         "on",
         0.2,
@@ -160,13 +170,14 @@
         0,
         0,
         false
-      ]
+      ],
+      "title": "3. Generate JSON"
     },
     {
       "id": 4,
       "type": "PreviewAny",
       "pos": [
-        1050,
+        1100,
         0
       ],
       "size": [
@@ -207,7 +218,7 @@
       "id": 5,
       "type": "MagichanLab_Krea2ImageToTextSave",
       "pos": [
-        1050,
+        1100,
         490
       ],
       "size": [
@@ -249,14 +260,15 @@
         "Manual",
         "",
         false
-      ]
+      ],
+      "title": "4. Review and save"
     },
     {
       "id": 7,
       "type": "PreviewAny",
       "title": "Combined photo prompt",
       "pos": [
-        1550,
+        1610,
         490
       ],
       "size": [
@@ -284,48 +296,48 @@
       ]
     },
     {
-      "id": 6,
-      "type": "MarkdownNote",
+      "id": 9,
+      "type": "PrimitiveStringMultiline",
+      "title": "2. Image analysis instruction (expand to edit)",
       "pos": [
-        0,
-        700
+        520,
+        680
       ],
       "size": [
-        1000,
-        260
+        500,
+        450
       ],
-      "flags": {},
+      "flags": {
+        "collapsed": true
+      },
       "order": 2,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "properties": {},
+      "inputs": [
+        {
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline",
+        "cnr_id": "comfy-core",
+        "ver": "0.40.0"
+      },
       "widgets_values": [
-        "# Qwen3.5-9B → Krea2 Image to Text Save\n1. Download [Qwen3.5-9B BF16](https://huggingface.co/Comfy-Org/Qwen3.5/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors) into `ComfyUI/models/text_encoders/` and select it in Load CLIP.\n2. Select an image in Load Image, then run the workflow. The instruction asks for a photo-inspired `title` of 1–32 ASCII letters, digits, or `!#$%*()+-./:;=?@_~`, with underscores instead of spaces.\n3. Inspect the generated JSON and the nine fields on Krea2 Image to Text Save. If `photo_id` is blank, the node uses the JSON `title` as the proposed Photo ID. An entered or connected `photo_id` takes precedence. With Manual mode, click **Save** to register the proposed Photo ID. Change to Auto to save during each run.\n4. Use Krea2 Photo Prompt Reference to reuse a saved Photo ID. If JSON validation fails, rerun or adjust the instruction.\nRequires a recent ComfyUI with the built-in TextGenerate node and this custom node package. The model is about 19.3 GB. The workflow does not download it or include a sample image."
-      ],
-      "color": "#222",
-      "bgcolor": "#000"
-    },
-    {
-      "id": 8,
-      "type": "MarkdownNote",
-      "title": "Qwen3.5-9B instruction example / JSON format",
-      "pos": [
-        0,
-        1010
-      ],
-      "size": [
-        1000,
-        760
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "properties": {},
-      "widgets_values": [
-        "# Image analysis instruction example\nThe following instruction is already set in the `TextGenerate` node. Copy or edit it as needed.\n\n```text\nAnalyze the input photograph and return exactly one valid JSON object. Output JSON only: no Markdown fences, introduction, explanation, or text after the object. Use exactly these ten keys in this order, with string values: \"title\", \"subject\", \"appearance\", \"hair_makeup\", \"pose\", \"expression\", \"environment\", \"composition\", \"lighting\", \"finishing\". Choose a title that reflects the impression of the photograph. Make the title 1 to 32 characters long; use only ASCII letters, digits, and these permitted half-width symbols: ! # $ % * ( ) + - . / : ; = ? @ _ ~. Use underscores (_) instead of spaces in the title. Write concise, concrete English descriptions useful as a photographic image-generation prompt. Describe only details visible in the image; do not invent identity, intent, camera model, lens focal length, or editing settings. Put the main subject and visible attributes in subject; clothing and accessories in appearance; hair and makeup in hair_makeup; body position and action in pose; visible facial expression in expression; setting and background in environment; framing, viewpoint, and depth of field in composition; visible light quality, direction, and color in lighting; and observable color grading or photographic finish in finishing. Use an empty string when a photo prompt category cannot be determined. Include the title and all nine photo prompt fields even when some field values are empty. Escape quotation marks and newlines inside JSON strings.\n```\n\n## Example JSON for `tags_json`\n```json\n{\n  \"title\": \"Urban_Street_Portrait\",\n  \"subject\": \"One adult person\",\n  \"appearance\": \"White shirt and dark jacket\",\n  \"hair_makeup\": \"Short dark hair\",\n  \"pose\": \"Standing and facing the camera\",\n  \"expression\": \"Neutral expression\",\n  \"environment\": \"City street in the background\",\n  \"composition\": \"Waist-up portrait, eye-level viewpoint, blurred background\",\n  \"lighting\": \"Soft daylight from camera left\",\n  \"finishing\": \"Muted colors\"\n}\n```\n\nReturn one JSON object without code fences. Include `title` and all nine photo prompt fields, with string values. The title must be 1–32 characters and use only ASCII letters, digits, or `!#$%*()+-./:;=?@_~`; replace spaces with underscores. Use an empty string for any photo prompt field that cannot be determined from the image. Keep at least one photo prompt field nonempty and each field value at or below 8000 characters. When `photo_id` is blank, the save node uses `title` as its Photo ID."
+        "Analyze the input photograph and return exactly one valid JSON object. Output JSON only: no Markdown fences, introduction, explanation, or text after the object. Use exactly these ten keys in this order, with string values: \"title\", \"subject\", \"appearance\", \"hair_makeup\", \"pose\", \"expression\", \"environment\", \"composition\", \"lighting\", \"finishing\". Choose a title that reflects the impression of the photograph. Make the title 1 to 32 characters long; use only ASCII letters, digits, and these permitted half-width symbols: ! # $ % * ( ) + - . / : ; = ? @ _ ~. Use underscores (_) instead of spaces in the title. Write concise, concrete English descriptions useful as a photographic image-generation prompt. Describe only details visible in the image; do not invent identity, intent, camera model, lens focal length, or editing settings. Put the main subject and visible attributes in subject; clothing and accessories in appearance; hair and makeup in hair_makeup; body position and action in pose; visible facial expression in expression; setting and background in environment; framing, viewpoint, and depth of field in composition; visible light quality, direction, and color in lighting; and observable color grading or photographic finish in finishing. Use an empty string when a photo prompt category cannot be determined. Include the title and all nine photo prompt fields even when some field values are empty. Escape quotation marks and newlines inside JSON strings. Keep every photo prompt field at or below 8000 characters and at least one field nonempty. The first character of the answer must be { and the last character must be }."
       ]
     }
   ],
@@ -369,9 +381,54 @@
       7,
       0,
       "STRING"
+    ],
+    [
+      6,
+      9,
+      0,
+      3,
+      2,
+      "STRING"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "title": "1. Inputs",
+      "bounding": [
+        -25,
+        -65,
+        500,
+        740
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "2. Image analysis",
+      "bounding": [
+        490,
+        -65,
+        580,
+        1250
+      ],
+      "color": "#6a587f",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "3. Review and save",
+      "bounding": [
+        1070,
+        -65,
+        1050,
+        1080
+      ],
+      "color": "#5b7f5b",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "config": {},
   "extra": {
     "ds": {
