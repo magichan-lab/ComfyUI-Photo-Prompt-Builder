@@ -164,7 +164,7 @@ class TestHistory(unittest.TestCase):
     def test_rename_rejects_empty_duplicate_and_invalid_ids(self):
         self.h.add_entries({'subject': 'A'}, photo_id='old')
         self.h.add_entries({'pose': 'B'}, photo_id='taken')
-        for new_id in ('', 'taken', 'bad id', 'old', 'a' * 25):
+        for new_id in ('', 'taken', 'bad id', 'old', 'a' * 33):
             with self.subTest(new_id=new_id), self.assertRaises(ValueError):
                 self.h.rename_photo_id('old', new_id)
         with self.assertRaises(ValueError):
@@ -192,11 +192,14 @@ class TestHistory(unittest.TestCase):
     def test_auto_id_and_validation(self):
         result = self.h.add_entries({'subject': 'A'}, photo_id='')
         self.assertRegex(result['saved_photo_id'], r'^\d{12}$')
-        for photo_id in ('a b', '日本語', 'a' * 25, 'bad&'):
+        for photo_id in ('a b', '日本語', 'a' * 33, 'bad&'):
             with self.subTest(photo_id=photo_id), self.assertRaises(ValueError):
                 self.h.add_entries({'subject': 'B'}, photo_id=photo_id)
         self.assertEqual(self.h.read_history()['subject'], ['A'])
-        self.h.add_entries({'subject': 'B'}, photo_id='a' * 24)
+        self.h.add_entries({'subject': 'B'}, photo_id='a' * 32)
+        self.assertEqual(self.h.read_photo_id('a' * 32), {'subject': 'B'})
+        self.h.rename_photo_id('a' * 32, 'b' * 32)
+        self.assertEqual(self.h.read_photo_id('b' * 32), {'subject': 'B'})
         self.h.add_entries({'subject': 'Parenthesized'}, photo_id='photo(1)')
         self.assertEqual(self.h.read_photo_id('photo(1)'), {'subject': 'Parenthesized'})
         with self.assertRaises(ValueError):
@@ -456,12 +459,12 @@ class TestImageToTextSave(unittest.TestCase):
                 self.history.DB_FILE = original_db
 
     def test_title_suffix_stays_within_photo_id_limit(self):
-        title = 'a' * 24
+        title = 'a' * 32
         with patch.object(self.nodes, 'list_photo_ids',
-                          return_value=[title, 'a' * 21 + '(1)']):
+                          return_value=[title, 'a' * 29 + '(1)']):
             result = self.nodes.Krea2ImageToTextSave().process(
                 json.dumps({'title': title, **self.entries}), 'Manual')
-        self.assertEqual(result['result'][1], 'a' * 21 + '(2)')
+        self.assertEqual(result['result'][1], 'a' * 29 + '(2)')
 
     def test_external_photo_id_takes_precedence_over_title(self):
         raw = json.dumps({'title': 'Ignored Title', **self.entries})
@@ -476,7 +479,7 @@ class TestImageToTextSave(unittest.TestCase):
         self.assertEqual(result['result'][1], 'Invalid_Title')
         long_title = json.dumps({'title': 'A very long photographic title', **self.entries})
         result = self.nodes.Krea2ImageToTextSave().process(long_title)
-        self.assertEqual(result['result'][1], 'A_very_long_photographic')
+        self.assertEqual(result['result'][1], 'A_very_long_photographic_title')
         fullwidth_title = json.dumps({'title': 'Ｐｏｒｔｒａｉｔ', **self.entries})
         result = self.nodes.Krea2ImageToTextSave().process(fullwidth_title)
         self.assertEqual(result['result'][1], 'Portrait')

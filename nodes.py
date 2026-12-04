@@ -4,7 +4,7 @@ import re
 import unicodedata
 from datetime import datetime
 
-from .history import FIELDS, MAX_TEXT_LENGTH, PHOTO_ID_PATTERN, add_entries, list_photo_ids, read_photo_id
+from .history import FIELDS, MAX_PHOTO_ID_LENGTH, MAX_TEXT_LENGTH, PHOTO_ID_PATTERN, add_entries, list_photo_ids, read_photo_id
 
 _MISSING_TITLE = object()
 
@@ -83,7 +83,7 @@ def _available_title_photo_id(title):
     number = 1
     while True:
         suffix = f'({number})'
-        candidate = title[:24 - len(suffix)] + suffix
+        candidate = title[:MAX_PHOTO_ID_LENGTH - len(suffix)] + suffix
         if candidate not in existing_ids:
             return candidate
         number += 1
@@ -93,7 +93,7 @@ def _title_photo_id(title):
     ascii_title = unicodedata.normalize('NFKD', title).encode('ascii', 'ignore').decode('ascii')
     sanitized = ''.join(character if PHOTO_ID_PATTERN.fullmatch(character) else '_'
                         for character in ascii_title)
-    sanitized = re.sub(r'_+', '_', sanitized).strip('_')[:24].rstrip('_')
+    sanitized = re.sub(r'_+', '_', sanitized).strip('_')[:MAX_PHOTO_ID_LENGTH].rstrip('_')
     return sanitized or datetime.now().strftime('%y%m%d%H%M%S')
 
 
@@ -126,7 +126,7 @@ class Krea2ImageToTextSave:
         chosen_id = photo_id or (_title_photo_id(title) if title_derived
                                  else datetime.now().strftime('%y%m%d%H%M%S'))
         if not PHOTO_ID_PATTERN.fullmatch(chosen_id):
-            raise ValueError('Photo ID must be 1–24 allowed ASCII characters')
+            raise ValueError('Photo ID must be 1–32 allowed ASCII characters')
         if title_derived:
             chosen_id = _available_title_photo_id(chosen_id)
         if type(overwrite) is not bool:

@@ -7,7 +7,7 @@ const fields = [
 ];
 const storageKey = 'photo-prompt-builder-preview-history';
 const idsKey = 'photo-prompt-builder-preview-photo-ids';
-const photoIdPattern = /^[A-Za-z0-9!#$%*+\-./:;=?@_~]{1,24}$/;
+const photoIdPattern = /^[A-Za-z0-9!#$%*()+\-./:;=?@_~]{1,32}$/;
 const nodeElement = document.querySelector('#node');
 const status = document.querySelector('#status');
 let extension;

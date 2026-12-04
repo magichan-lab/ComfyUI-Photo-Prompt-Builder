@@ -200,6 +200,16 @@ const parenthesizedSave = calls.findLast(call => call.path.endsWith('/history') 
 assert.equal(JSON.parse(parenthesizedSave.options.body).photo_id, 'photo(1)');
 console.log('PASS: Photo ID accepts parentheses when saving');
 
+photoWidget.value = 'a'.repeat(32);
+await saveCurrent(node);
+const longIdSave = calls.findLast(call => call.path.endsWith('/history') && call.options);
+assert.equal(JSON.parse(longIdSave.options.body).photo_id, 'a'.repeat(32));
+photoWidget.value = 'a'.repeat(33);
+const beforeInvalidSave = calls.length;
+await saveCurrent(node);
+assert.equal(calls.length, beforeInvalidSave);
+console.log('PASS: Photo ID accepts 32 characters and rejects 33');
+
 photoWidget.value = '';
 await saveCurrent(node);
 assert.equal(photoWidget.value, 'photo-1');
