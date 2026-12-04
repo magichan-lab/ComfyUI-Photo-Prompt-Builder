@@ -42,7 +42,7 @@ class ImageToTextNode {
   setSize(size) { this.size = size; }
 }
 extension.beforeRegisterNodeDef(ImageToTextNode, {
-  name: 'MagichanLab_Krea2ImageToTextSave',
+  name: 'MagichanLab_PhotoImageToTextSave',
 });
 const node = new ImageToTextNode();
 node.onNodeCreated();

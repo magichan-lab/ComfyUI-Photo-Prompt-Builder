@@ -4,6 +4,7 @@ import os
 from uuid import uuid4
 
 from .history import FIELDS, PHOTO_ID_PATTERN
+from .nodes import NODE_ID
 
 IMAGE_DIR = Path(__file__).resolve().parent / 'data' / 'images'
 IMAGE_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
@@ -53,7 +54,7 @@ def _upstream_ids(prompt, node_id, saved_photo_ids):
             continue
         visited.add(current)
         node = prompt.get(current, {})
-        if node.get('class_type') == 'MagichanLab_Krea2PhotoPromptBuilder':
+        if node.get('class_type') == NODE_ID:
             inputs = node.get('inputs', {})
             photo_id = inputs.get('photo_id') if isinstance(inputs, dict) else None
             if (isinstance(photo_id, str) and PHOTO_ID_PATTERN.fullmatch(photo_id)

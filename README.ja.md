@@ -1,16 +1,16 @@
-# Krea2 Photo Prompt Builder for ComfyUI
+# Photo Prompt Builder for ComfyUI
 
 写真用プロンプトをラベル付きの9項目で組み立て、項目ごとの入力履歴をローカルのSQLiteデータベースに保存するComfyUIカスタムノードです。保存済みPhoto IDを読み込むだけの参照ノードも含みます。
 
 ## インストール
 
-Comfy Registryで初回公開した後は、ComfyUI Managerで`photo-prompt-builder`を検索し、**Krea2 Photo Prompt Builder**をインストールできます。
+Comfy Registryで初回公開した後は、ComfyUI Managerで`photo-prompt-builder`を検索し、**Photo Prompt Builder**をインストールできます。
 
 手動でインストールする場合：
 
 1. ZIPを`ComfyUI/custom_nodes/`に展開し、フォルダーが`ComfyUI/custom_nodes/comfyui-photo-prompt-builder/`になるようにします。
 2. ComfyUIのPythonサーバーを再起動し、ブラウザーを更新します（必要に応じてCtrl+Shift+R）。
-3. `prompt/photo`カテゴリで**Krea2 Photo Prompt Builder**を検索します。
+3. `prompt/photo`カテゴリで**Photo Prompt Builder**を検索します。
 4. `CLIPTextEncode`ノードにテキスト入力ポートがまだない場合は、`text`ウィジェットを右クリックして入力に変換します。このノードの`prompt`出力（STRING）をその入力につなぎます。
 
 ComfyUIに含まれる`aiohttp`以外に、pipでインストールする依存パッケージはありません。
@@ -25,17 +25,17 @@ ComfyUIに含まれる`aiohttp`以外に、pipでインストールする依存�
 
 `.comfyignore`はローカルのプロンプト履歴、テスト、プレビュー、Pythonバイトコードを公開アーカイブから除外します。旧JSONがない場合に初期データとして読み込む`data/prompt_history_template.json`は公開アーカイブに含めます。アカウントとキーの作成方法は[公式の公開手順](https://docs.comfy.org/registry/publishing)を参照してください。
 
-ComfyUI内部でのノードIDは`MagichanLab_Krea2PhotoPromptBuilder`と`MagichanLab_Krea2PhotoPromptReference`です。旧IDの`Krea2PhotoPromptBuilder`で保存したワークフローをこのバージョンで読み込むには、ワークフロー内のノードタイプを`MagichanLab_Krea2PhotoPromptBuilder`に変更する必要があります。画面上のビルダーノード名は引き続き**Krea2 Photo Prompt Builder**です。
+ComfyUI内部でのノードIDは`MagichanLab_PhotoPromptBuilder`、`MagichanLab_PhotoPromptReference`、`MagichanLab_PhotoImageToTextSave`です。旧版で保存したワークフローを読み込む場合は、各カスタムノードの`type`（APIプロンプトでは`class_type`）を該当する新IDへ変更してください。JSONに`Node name for S&R`がある場合は、その値も変更します。このリポジトリのサンプルワークフローは新IDへ更新済みです。
 
 ## 入力項目
 
 ### 画像から9項目を保存する
 
-**Krea2 Image to Text Save**は`prompt/photo`カテゴリの保存ノードです。画像を直接分析するモデルは含みません。Qwen3.5などの画像分析ノードに画像と指示文を渡し、そのテキスト出力を`tags_json`へ接続してください。モデルには、説明文やMarkdownを付けず、以下の9キーを持つJSONオブジェクトを1つだけ返すよう指示します。判別できない項目は空文字にしてください。
+**Photo Image to Text Save**は`prompt/photo`カテゴリの保存ノードです。画像を直接分析するモデルは含みません。Qwen3.5などの画像分析ノードに画像と指示文を渡し、そのテキスト出力を`tags_json`へ接続してください。モデルには、説明文やMarkdownを付けず、以下の9キーを持つJSONオブジェクトを1つだけ返すよう指示します。判別できない項目は空文字にしてください。
 
 Qwen3.5-9Bを使う場合は、[Image2Textワークフロー](workflows/Qwen3.5-9B-Image2Text.json)をComfyUIへドラッグ＆ドロップできます。ComfyUI標準の`CLIPLoader`と`TextGenerate`から、この保存ノードへ接続済みです。[Comfy-Org配布のモデル](https://huggingface.co/Comfy-Org/Qwen3.5/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors)を`ComfyUI/models/text_encoders/`に配置し、`Load Image`で分析する画像を選択して実行してください。初期設定は`Manual`なので、結果を確認してから保存ノードの**Save**を押します。モデルファイルはワークフローに含まれません。
 
-既存の単純な文章やカンマ区切りのプロンプトを変換する場合は、[Text2Textワークフロー](workflows/Qwen3.5-9B-Text2Text.json)をComfyUIへ読み込んでください。同じQwen3.5-9Bモデルを使用します。**1. Source prompt (edit here)** のテキスト欄に元プロンプトだけを入力します。標準の**Concatenate Text**ノードが固定の変換指示と元プロンプトを結合して**Generate Text**へ渡します。変換指示ノードは折りたたんであり、必要に応じて展開して編集できます。モデルが内容を9項目へ整理して`title`付きJSONを生成し、同じ**Krea2 Image to Text Save**へ渡します。画像は不要です。初期設定の`Manual`では、生成JSONと項目を確認してから**Save**を押してください。
+既存の単純な文章やカンマ区切りのプロンプトを変換する場合は、[Text2Textワークフロー](workflows/Qwen3.5-9B-Text2Text.json)をComfyUIへ読み込んでください。同じQwen3.5-9Bモデルを使用します。**1. Source prompt (edit here)** のテキスト欄に元プロンプトだけを入力します。標準の**Concatenate Text**ノードが固定の変換指示と元プロンプトを結合して**Generate Text**へ渡します。変換指示ノードは折りたたんであり、必要に応じて展開して編集できます。モデルが内容を9項目へ整理して`title`付きJSONを生成し、同じ**Photo Image to Text Save**へ渡します。画像は不要です。初期設定の`Manual`では、生成JSONと項目を確認してから**Save**を押してください。
 
 `tags_json`のJSONエラーが出た場合は、`Converted JSON`に表示された生成結果を確認してください。JSON全体がMarkdownのコードブロックで囲まれている場合や、外側の`{`・`}`だけが欠けている場合は、保存ノードが完全なJSONへ補正できたときだけ受け付けます。空欄、途中で切れたJSON、JSON以外の文章が混じる場合は、モデルや`Generate Text`の設定を見直して再実行してください。ワークフローに指定した公式モデル以外の改変・量子化モデルでは、出力形式が異なることがあります。
 
@@ -47,13 +47,13 @@ Qwen3.5-9Bを使う場合は、[Image2Textワークフロー](workflows/Qwen3.5-
 
 `Auto`はワークフロー実行時に共有SQLite履歴へ保存します。`Manual`は実行結果をノード内に表示し、**Save**ボタンを押した時だけ保存します。画面に表示された内容とIDを保存するため、入力変更後はワークフローを再実行してください。既存Photo IDと内容が異なる場合、`overwrite`がOffなら自動モードはエラー、手動モードはSave時に上書きを確認します。保存したIDは参照ノードから再利用できます。空欄の場合、同じ秒に複数回実行するとIDが重複する可能性があります。同じIDへ更新する場合は`photo_id`を指定してください。現在のサムネイル自動保存はビルダーノード経由の生成を対象としており、この保存ノードからは行いません。
 
-**Krea2 Photo Prompt Reference**は`prompt/photo`カテゴリにある参照専用ノードです。選択中のPhoto IDを表示する一体型の入力欄で参照する組み合わせを選択します。フォーカスまたは入力すると欄の直下に候補が開き、入力内容で絞り込めます。選択したIDに関連する9項目を実行時に共有履歴から読み込み、ビルダーと同じ見出し・順序の`prompt`（STRING）を出力します。CLIPTextEncodeの`text`入力に接続できます。履歴の保存・編集・削除は行いません。Photo IDが未選択、または削除済みの場合は実行エラーになります。新しいIDの候補はノード追加時やビルダーで保存した際に更新されます。
+**Photo Prompt Reference**は`prompt/photo`カテゴリにある参照専用ノードです。選択中のPhoto IDを表示する一体型の入力欄で参照する組み合わせを選択します。フォーカスまたは入力すると欄の直下に候補が開き、入力内容で絞り込めます。選択したIDに関連する9項目を実行時に共有履歴から読み込み、ビルダーと同じ見出し・順序の`prompt`（STRING）を出力します。CLIPTextEncodeの`text`入力に接続できます。履歴の保存・編集・削除は行いません。Photo IDが未選択、または削除済みの場合は実行エラーになります。新しいIDの候補はノード追加時やビルダーで保存した際に更新されます。
 
 追加先タグのドロップダウンと追加プロンプト（LoRAのトリガーワードなど）の入力欄を横一行に配置しています。9項目から追加先を選ぶと、実行時にその項目の末尾へ改行で追記します。元の項目が空でも追加でき、入力欄が空の場合は元のプロンプトをそのまま出力します。追加内容は共有履歴やPhoto IDには保存されません。
 
 参照ノードでは、Photo ID入力欄の下にPhoto ID・画像例を並べた一覧も表示します。IDの一部を入力すると、候補ポップアップと一覧の候補が大文字・小文字を区別せず即時に絞られます。検索だけでは選択済みIDは変わりません。画像をクリックしてもIDを選択できます。Photo IDを保存してから、そのビルダーに接続された画像を生成すると、生成完了時に最初の出力画像を最大256×256ピクセルに縮小し、`data/images/(PhotoID名).png`へ自動保存します。生成時に有効だったプロンプト項目が保存済みのPhoto IDの内容と一致する場合だけ保存し、同じIDの画像は次回の該当する生成で更新されます。呼び出したPhoto IDのプロンプトを変更した場合は、同じIDへ保存するまで既存のサムネイルを維持します。自動採番されたIDも保存後に入力欄へ反映されます。手動でも`data/images/photo-1.jpg`などの画像を登録できます。対応形式はPNG、JPG、JPEG、WebP、GIFです。同じIDで複数形式がある場合はこの順で1枚を表示します。画像のないIDも選択できます。ファイル名に使えない`/\\:*?"<>|`を含むPhoto IDのサムネイルは自動保存されません。画像はブラウザー上で縮小表示され、元ファイルは変更されません。個人の画像が公開パッケージに入らないよう、このフォルダーはGitとComfy Registryの公開対象から除外しています。
 
-以下は**Krea2 Photo Prompt Builder**の入力項目です。
+以下は**Photo Prompt Builder**の入力項目です。
 
 - `subject`：人数、年齢、性別、民族的背景、容姿、体格
 - `appearance`（Clothing）：服装、アクセサリー

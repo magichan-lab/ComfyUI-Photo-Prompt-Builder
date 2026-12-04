@@ -1,8 +1,8 @@
 import { app } from '../../scripts/app.js';
 import { api } from '../../scripts/api.js';
 
-const NODE_TYPE = 'MagichanLab_Krea2PhotoPromptBuilder';
-const REFERENCE_NODE_TYPE = 'MagichanLab_Krea2PhotoPromptReference';
+const NODE_TYPE = 'MagichanLab_PhotoPromptBuilder';
+const REFERENCE_NODE_TYPE = 'MagichanLab_PhotoPromptReference';
 const FIELDS = [
   ['subject', 'Subject'],
   ['appearance', 'Clothing'],

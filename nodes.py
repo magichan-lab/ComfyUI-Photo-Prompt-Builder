@@ -97,7 +97,7 @@ def _title_photo_id(title):
     return sanitized or datetime.now().strftime('%y%m%d%H%M%S')
 
 
-class Krea2ImageToTextSave:
+class PhotoImageToTextSave:
     CATEGORY = 'prompt/photo'
     FUNCTION = 'process'
     RETURN_TYPES = ('STRING', 'STRING')
@@ -139,7 +139,7 @@ class Krea2ImageToTextSave:
                 'result': (compose_prompt(values, {}), chosen_id)}
 
 
-class Krea2PhotoPromptBuilder:
+class PhotoPromptBuilder:
     CATEGORY = 'prompt/photo'
     FUNCTION = 'build'
     RETURN_TYPES = ('STRING',)
@@ -166,17 +166,17 @@ class Krea2PhotoPromptBuilder:
             try:
                 add_entries(values, enabled=enabled, return_state=False)
             except (OSError, ValueError, RuntimeError) as e:
-                print(f'[Krea2 Photo Prompt Builder] Cannot save history: {e}')
+                print(f'[Photo Prompt Builder] Cannot save history: {e}')
         return (prompt,)
 
 
-NODE_ID = 'MagichanLab_Krea2PhotoPromptBuilder'
-REFERENCE_NODE_ID = 'MagichanLab_Krea2PhotoPromptReference'
-IMAGE_TO_TEXT_NODE_ID = 'MagichanLab_Krea2ImageToTextSave'
+NODE_ID = 'MagichanLab_PhotoPromptBuilder'
+REFERENCE_NODE_ID = 'MagichanLab_PhotoPromptReference'
+IMAGE_TO_TEXT_NODE_ID = 'MagichanLab_PhotoImageToTextSave'
 SELECT_PHOTO_ID = '(Select Photo ID)'
 
 
-class Krea2PhotoPromptReference:
+class PhotoPromptReference:
     CATEGORY = 'prompt/photo'
     FUNCTION = 'build'
     RETURN_TYPES = ('STRING',)
@@ -215,12 +215,12 @@ class Krea2PhotoPromptReference:
 
 
 NODE_CLASS_MAPPINGS = {
-    NODE_ID: Krea2PhotoPromptBuilder,
-    REFERENCE_NODE_ID: Krea2PhotoPromptReference,
-    IMAGE_TO_TEXT_NODE_ID: Krea2ImageToTextSave,
+    NODE_ID: PhotoPromptBuilder,
+    REFERENCE_NODE_ID: PhotoPromptReference,
+    IMAGE_TO_TEXT_NODE_ID: PhotoImageToTextSave,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
-    NODE_ID: 'Krea2 Photo Prompt Builder',
-    REFERENCE_NODE_ID: 'Krea2 Photo Prompt Reference',
-    IMAGE_TO_TEXT_NODE_ID: 'Krea2 Image to Text Save',
+    NODE_ID: 'Photo Prompt Builder',
+    REFERENCE_NODE_ID: 'Photo Prompt Reference',
+    IMAGE_TO_TEXT_NODE_ID: 'Photo Image to Text Save',
 }

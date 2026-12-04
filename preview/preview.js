@@ -140,7 +140,7 @@ async function main() {
   const url = URL.createObjectURL(new Blob([adapted], { type: 'text/javascript' }));
   try { await import(url); }
   finally { URL.revokeObjectURL(url); delete globalThis.__previewApp; delete globalThis.__previewApi; }
-  await extension.beforeRegisterNodeDef(PreviewNode, { name: 'MagichanLab_Krea2PhotoPromptBuilder' });
+  await extension.beforeRegisterNodeDef(PreviewNode, { name: 'MagichanLab_PhotoPromptBuilder' });
   const node = new PreviewNode();
   node.onNodeCreated();
   for (const [key, label] of fields) {

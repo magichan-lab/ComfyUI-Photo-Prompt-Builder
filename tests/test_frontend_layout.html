@@ -89,7 +89,7 @@
       computeSize() { return [320, 400]; }
       setSize(size) { this.size = size; }
     }
-    await extension.beforeRegisterNodeDef(Reference, { name: 'MagichanLab_Krea2PhotoPromptReference' });
+    await extension.beforeRegisterNodeDef(Reference, { name: 'MagichanLab_PhotoPromptReference' });
     const reference = new Reference();
     reference.onNodeCreated();
     syncPhotoIds(ids);

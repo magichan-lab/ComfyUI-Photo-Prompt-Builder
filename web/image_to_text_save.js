@@ -1,7 +1,7 @@
 import { app } from '../../scripts/app.js';
 import { api } from '../../scripts/api.js';
 
-const NODE_TYPE = 'MagichanLab_Krea2ImageToTextSave';
+const NODE_TYPE = 'MagichanLab_PhotoImageToTextSave';
 const PATH = '/magichanlab_photo_prompt/history';
 const LABELS = [
   ['subject', 'Subject'], ['appearance', 'Clothing'],

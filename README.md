@@ -1,4 +1,4 @@
-# Krea2 Photo Prompt Builder for ComfyUI
+# Photo Prompt Builder for ComfyUI
 
 [日本語版 README](README.ja.md)
 
@@ -6,13 +6,13 @@ ComfyUI nodes for building labeled, nine-section photography prompts with local 
 
 ## Installation
 
-After the first Comfy Registry release, install **Krea2 Photo Prompt Builder** through ComfyUI Manager by searching for `photo-prompt-builder`.
+After the first Comfy Registry release, install **Photo Prompt Builder** through ComfyUI Manager by searching for `photo-prompt-builder`.
 
 For manual installation:
 
 1. Extract the ZIP into `ComfyUI/custom_nodes/` so the folder is `ComfyUI/custom_nodes/comfyui-photo-prompt-builder/`.
 2. Restart the ComfyUI Python server, and refresh the browser (Ctrl+Shift+R if needed).
-3. Search for **Krea2 Photo Prompt Builder** under `prompt/photo`.
+3. Search for **Photo Prompt Builder** under `prompt/photo`.
 4. Right-click the `text` widget of your `CLIPTextEncode` node and convert it to an input, if the text input port is not already available. Connect the builder's `prompt` output (STRING) to that input.
 
 No pip dependencies beyond ComfyUI's own `aiohttp` are required.
@@ -27,29 +27,29 @@ The repository includes `pyproject.toml` metadata and a `.comfyignore` release f
 
 The `.comfyignore` file excludes the local prompt history, test files, preview, and Python bytecode from the Registry archive. Keep `data/prompt_history_template.json` in the package because it seeds new databases when no legacy JSON exists. See the [official publishing guide](https://docs.comfy.org/registry/publishing) for account and key setup.
 
-The internal ComfyUI node IDs are `MagichanLab_Krea2PhotoPromptBuilder` and `MagichanLab_Krea2PhotoPromptReference`. Workflows saved with the earlier builder ID `Krea2PhotoPromptBuilder` need their node type changed to `MagichanLab_Krea2PhotoPromptBuilder` before loading this version. The displayed builder name remains **Krea2 Photo Prompt Builder**.
+The internal ComfyUI node IDs are `MagichanLab_PhotoPromptBuilder`, `MagichanLab_PhotoPromptReference`, and `MagichanLab_PhotoImageToTextSave`. Earlier releases used different IDs. To load a workflow saved by an earlier release, replace each custom node's `type` (or API prompt `class_type`) with the matching ID listed here. If the workflow JSON has a `Node name for S&R` property, update that value too. The example workflows in this repository already use the new IDs.
 
 ## Inputs
 
 ### Save nine fields from an image-to-text model
 
-**Krea2 Image to Text Save** appears under `prompt/photo`. Connect the STRING output of a vision model such as Qwen3.5 to `tags_json`. Ask the model to return exactly one JSON object with these string keys: `subject`, `appearance`, `hair_makeup`, `pose`, `expression`, `environment`, `composition`, `lighting`, and `finishing`. Use an empty string for details that cannot be determined from the image. All nine keys are required; invalid JSON, extra keys, values longer than 8000 characters, and all-empty output raise an error without saving.
+**Photo Image to Text Save** appears under `prompt/photo`. Connect the STRING output of a vision model such as Qwen3.5 to `tags_json`. Ask the model to return exactly one JSON object with these string keys: `subject`, `appearance`, `hair_makeup`, `pose`, `expression`, `environment`, `composition`, `lighting`, and `finishing`. Use an empty string for details that cannot be determined from the image. All nine keys are required; invalid JSON, extra keys, values longer than 8000 characters, and all-empty output raise an error without saving.
 
 For Qwen3.5-9B, drag [the Image2Text workflow](workflows/Qwen3.5-9B-Image2Text.json) into ComfyUI. It connects ComfyUI's built-in `CLIPLoader` and `TextGenerate` to this save node. Place the [Comfy-Org model](https://huggingface.co/Comfy-Org/Qwen3.5/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors) in `ComfyUI/models/text_encoders/`, select an image in `Load Image`, and run the workflow. The default `Manual` mode lets you inspect the result before clicking **Save**. The model file is not included in the workflow.
 
-To convert an existing plain-text or comma-separated prompt, load [the Text2Text workflow](workflows/Qwen3.5-9B-Text2Text.json). It uses the same Qwen3.5-9B model without an image. Enter only your source prompt in **1. Source prompt (edit here)**. A built-in **Concatenate Text** node joins it to the fixed conversion instruction and feeds **Generate Text**. The instruction node is collapsed; expand it when you need to edit the instruction. The model reorganizes the source into the nine fields, adds a `title`, and sends the JSON to **Krea2 Image to Text Save**. In the default `Manual` mode, inspect the JSON and fields before clicking **Save**.
+To convert an existing plain-text or comma-separated prompt, load [the Text2Text workflow](workflows/Qwen3.5-9B-Text2Text.json). It uses the same Qwen3.5-9B model without an image. Enter only your source prompt in **1. Source prompt (edit here)**. A built-in **Concatenate Text** node joins it to the fixed conversion instruction and feeds **Generate Text**. The instruction node is collapsed; expand it when you need to edit the instruction. The model reorganizes the source into the nine fields, adds a `title`, and sends the JSON to **Photo Image to Text Save**. In the default `Manual` mode, inspect the JSON and fields before clicking **Save**.
 
 If `tags_json` fails JSON validation, inspect the `Converted JSON` preview. The save node also accepts a complete JSON object inside a Markdown code fence or with only the outer `{` or `}` missing, provided the repaired object passes validation. If the preview is empty, truncated, or includes other prose, adjust the model or `Generate Text` settings and rerun. Modified or quantized checkpoints may behave differently from the official model selected in the workflow.
 
-Choose `save_mode` = `Auto` to save during workflow execution or `Manual` to inspect the validated fields and press **Save** in the node. The `photo_id` text box can also be connected from another STRING output. Leave it empty to derive an ID from the JSON `title`: the node normalizes it to ASCII, replaces disallowed characters with `_`, and limits it to 32 characters. If no usable characters remain, or `title` is absent, it uses the execution timestamp in `yymmddHHMMSS` format. Explicit `photo_id` inputs retain strict character and length validation. If a title-derived ID already exists, the node appends the lowest available suffix such as `(1)` or `(2)`. It shortens the title-derived ID as needed to keep the suffix within the 32-character limit. The `photo_id` input stays blank for title-derived IDs, while the chosen ID appears in the result area. IDs can collide when runs occur within the same second. `overwrite` defaults to Off. Auto mode rejects conflicting existing IDs; Manual mode asks before overwriting them. The node outputs the combined `prompt` and the `photo_id`. In Manual mode, the latter is a proposed ID until Save is pressed. Saved IDs can be loaded with **Krea2 Photo Prompt Reference**. This node does not create the reference gallery thumbnail, which currently requires a generation using the builder node.
+Choose `save_mode` = `Auto` to save during workflow execution or `Manual` to inspect the validated fields and press **Save** in the node. The `photo_id` text box can also be connected from another STRING output. Leave it empty to derive an ID from the JSON `title`: the node normalizes it to ASCII, replaces disallowed characters with `_`, and limits it to 32 characters. If no usable characters remain, or `title` is absent, it uses the execution timestamp in `yymmddHHMMSS` format. Explicit `photo_id` inputs retain strict character and length validation. If a title-derived ID already exists, the node appends the lowest available suffix such as `(1)` or `(2)`. It shortens the title-derived ID as needed to keep the suffix within the 32-character limit. The `photo_id` input stays blank for title-derived IDs, while the chosen ID appears in the result area. IDs can collide when runs occur within the same second. `overwrite` defaults to Off. Auto mode rejects conflicting existing IDs; Manual mode asks before overwriting them. The node outputs the combined `prompt` and the `photo_id`. In Manual mode, the latter is a proposed ID until Save is pressed. Saved IDs can be loaded with **Photo Prompt Reference**. This node does not create the reference gallery thumbnail, which currently requires a generation using the builder node.
 
-**Krea2 Photo Prompt Reference**, under `prompt/photo`, has a Photo ID autocomplete box. It shows the selected ID and opens matching suggestions beneath the same box when focused or typed into. It reads the selected combination from shared history when executed and outputs the same labeled `prompt` (STRING) as the builder, ready for a CLIP text encoder's `text` input. It never saves or edits history. Running without a selected Photo ID, or with a deleted ID, raises an error. Suggestions refresh when the node is added or the builder saves a Photo ID.
+**Photo Prompt Reference**, under `prompt/photo`, has a Photo ID autocomplete box. It shows the selected ID and opens matching suggestions beneath the same box when focused or typed into. It reads the selected combination from shared history when executed and outputs the same labeled `prompt` (STRING) as the builder, ready for a CLIP text encoder's `text` input. It never saves or edits history. Running without a selected Photo ID, or with a deleted ID, raises an error. Suggestions refresh when the node is added or the builder saves a Photo ID.
 
 A tag dropdown and an additional prompt input (for example, LoRA trigger words) appear side by side. Choose one of the nine sections to append the text on a new line at execution time, including sections absent from the saved combination. A blank input leaves the output unchanged. Additions are never written to shared history or Photo IDs.
 
 The reference node also shows a gallery of Photo IDs with example thumbnails below the autocomplete box. Typing part of an ID immediately filters the suggestions and gallery without changing the selected ID; matching is case-insensitive. Click an image to select its ID. After saving a Photo ID, generating an image connected to that builder automatically saves the first output image as a PNG thumbnail at `data/images/(Photo ID).png` when generation completes. Thumbnails fit within 256×256 pixels and are updated only when the effective prompt fields used for generation match the saved Photo ID fields. Editing a recalled prompt without saving it to the same ID leaves the existing thumbnail unchanged. Automatically assigned IDs are filled into the builder input after saving. You can also add images manually, such as `data/images/photo-1.jpg`. PNG, JPG, JPEG, WebP, and GIF are supported, in that order when multiple formats exist. IDs without images remain selectable. IDs containing filename-forbidden characters (`/\\:*?"<>|`) cannot be saved as thumbnails. Images are scaled in the browser without modifying the source files. `data/images/` is excluded from Git and Registry packages so local example images are not published.
 
-The following inputs belong to **Krea2 Photo Prompt Builder**.
+The following inputs belong to **Photo Prompt Builder**.
 
 - `subject`: number, age, gender, ethnic background, appearance, build
 - `appearance` (Clothing): clothing, accessories

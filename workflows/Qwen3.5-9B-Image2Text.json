@@ -216,7 +216,7 @@
     },
     {
       "id": 5,
-      "type": "MagichanLab_Krea2ImageToTextSave",
+      "type": "MagichanLab_PhotoImageToTextSave",
       "pos": [
         1100,
         490
@@ -253,7 +253,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "MagichanLab_Krea2ImageToTextSave"
+        "Node name for S&R": "MagichanLab_PhotoImageToTextSave"
       },
       "widgets_values": [
         "",

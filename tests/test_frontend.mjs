@@ -93,7 +93,7 @@ class Builder {
   }
   setSize(size) { this.size = size; }
 }
-await extension.beforeRegisterNodeDef(Builder, { name: 'MagichanLab_Krea2PhotoPromptBuilder' });
+await extension.beforeRegisterNodeDef(Builder, { name: 'MagichanLab_PhotoPromptBuilder' });
 const node = new Builder();
 node.onNodeCreated();
 const photoWidget = node.widgets.find(widget => widget.name === 'photo_id');
@@ -297,7 +297,7 @@ class Reference {
   }
   setSize(size) { this.size = size; }
 }
-await extension.beforeRegisterNodeDef(Reference, { name: 'MagichanLab_Krea2PhotoPromptReference' });
+await extension.beforeRegisterNodeDef(Reference, { name: 'MagichanLab_PhotoPromptReference' });
 const reference = new Reference();
 reference.onNodeCreated();
 syncPhotoIds({ 'photo-1': { subject: 'Original' }, 'photo-2': { subject: 'Other' } });

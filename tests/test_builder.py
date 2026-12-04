@@ -431,7 +431,7 @@ class TestImageToTextSave(unittest.TestCase):
         raw = json.dumps({'title': 'A Photo Title', **self.entries})
         self.assertEqual(self.nodes.parse_image_tags(raw), self.entries)
         with patch.object(self.nodes, 'list_photo_ids', return_value=[]), patch.object(self.nodes, 'add_entries') as add:
-            result = self.nodes.Krea2ImageToTextSave().process(raw, 'Auto')
+            result = self.nodes.PhotoImageToTextSave().process(raw, 'Auto')
         self.assertEqual(result['result'][1], 'A_Photo_Title')
         self.assertEqual(result['ui']['image_to_text'][0]['entries'], self.entries)
         self.assertTrue(result['ui']['image_to_text'][0]['title_derived'])
@@ -446,7 +446,7 @@ class TestImageToTextSave(unittest.TestCase):
                 for photo_id in ('Naive_cat', 'Naive_cat(1)', 'Naive_cat(3)'):
                     self.history.add_entries({'subject': photo_id}, photo_id=photo_id)
                 raw = json.dumps({'title': 'Naive cat', **self.entries})
-                node = self.nodes.Krea2ImageToTextSave()
+                node = self.nodes.PhotoImageToTextSave()
                 manual = node.process(raw, 'Manual')
                 self.assertEqual(manual['result'][1], 'Naive_cat(2)')
                 self.assertFalse(manual['ui']['image_to_text'][0]['saved'])
@@ -462,50 +462,50 @@ class TestImageToTextSave(unittest.TestCase):
         title = 'a' * 32
         with patch.object(self.nodes, 'list_photo_ids',
                           return_value=[title, 'a' * 29 + '(1)']):
-            result = self.nodes.Krea2ImageToTextSave().process(
+            result = self.nodes.PhotoImageToTextSave().process(
                 json.dumps({'title': title, **self.entries}), 'Manual')
         self.assertEqual(result['result'][1], 'a' * 29 + '(2)')
 
     def test_external_photo_id_takes_precedence_over_title(self):
         raw = json.dumps({'title': 'Ignored Title', **self.entries})
-        result = self.nodes.Krea2ImageToTextSave().process(raw, 'Manual', 'external-1')
+        result = self.nodes.PhotoImageToTextSave().process(raw, 'Manual', 'external-1')
         self.assertEqual(result['result'][1], 'external-1')
         with self.assertRaisesRegex(ValueError, 'Photo ID'):
-            self.nodes.Krea2ImageToTextSave().process(raw, 'Manual', 'invalid & id')
+            self.nodes.PhotoImageToTextSave().process(raw, 'Manual', 'invalid & id')
 
     def test_title_photo_id_normalizes_model_output(self):
         raw = json.dumps({'title': 'Invalid & Title', **self.entries})
-        result = self.nodes.Krea2ImageToTextSave().process(raw)
+        result = self.nodes.PhotoImageToTextSave().process(raw)
         self.assertEqual(result['result'][1], 'Invalid_Title')
         long_title = json.dumps({'title': 'A very long photographic title', **self.entries})
-        result = self.nodes.Krea2ImageToTextSave().process(long_title)
+        result = self.nodes.PhotoImageToTextSave().process(long_title)
         self.assertEqual(result['result'][1], 'A_very_long_photographic_title')
         fullwidth_title = json.dumps({'title': 'Ｐｏｒｔｒａｉｔ', **self.entries})
-        result = self.nodes.Krea2ImageToTextSave().process(fullwidth_title)
+        result = self.nodes.PhotoImageToTextSave().process(fullwidth_title)
         self.assertEqual(result['result'][1], 'Portrait')
-        result = self.nodes.Krea2ImageToTextSave().process(raw, 'Manual', 'external-1')
+        result = self.nodes.PhotoImageToTextSave().process(raw, 'Manual', 'external-1')
         self.assertEqual(result['result'][1], 'external-1')
         with patch.object(self.nodes, 'datetime') as clock:
             clock.now.return_value.strftime.return_value = '261202040000'
             for title in ('', '日本語'):
                 with self.subTest(title=title):
-                    result = self.nodes.Krea2ImageToTextSave().process(
+                    result = self.nodes.PhotoImageToTextSave().process(
                         json.dumps({'title': title, **self.entries}))
                     self.assertEqual(result['result'][1], '261202040000')
         with self.assertRaisesRegex(ValueError, 'title must be a string'):
-            self.nodes.Krea2ImageToTextSave().process(
+            self.nodes.PhotoImageToTextSave().process(
                 json.dumps({'title': None, **self.entries}))
 
     def test_manual_does_not_save_until_button_action(self):
         with patch.object(self.nodes, 'add_entries') as add:
-            result = self.nodes.Krea2ImageToTextSave().process(self.raw, 'Manual', 'source-1')
+            result = self.nodes.PhotoImageToTextSave().process(self.raw, 'Manual', 'source-1')
         add.assert_not_called()
         self.assertEqual(result['result'], ('Subject:\nA person', 'source-1'))
         self.assertFalse(result['ui']['image_to_text'][0]['saved'])
 
     def test_auto_saves_and_reports_photo_id(self):
         with patch.object(self.nodes, 'add_entries') as add:
-            result = self.nodes.Krea2ImageToTextSave().process(self.raw, 'Auto', '', False)
+            result = self.nodes.PhotoImageToTextSave().process(self.raw, 'Auto', '', False)
         photo_id = result['result'][1]
         self.assertRegex(photo_id, r'^\d{12}$')
         add.assert_called_once_with(self.entries, photo_id=photo_id,
@@ -517,7 +517,7 @@ class TestImageToTextSave(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             self.history.DB_FILE = Path(directory) / 'history.sqlite3'
             try:
-                result = self.nodes.Krea2ImageToTextSave().process(
+                result = self.nodes.PhotoImageToTextSave().process(
                     self.raw, 'Auto', 'image-1')
                 self.assertEqual(result['result'][1], 'image-1')
                 self.assertEqual(self.history.read_photo_id('image-1'),
@@ -538,16 +538,16 @@ class TestCompose(unittest.TestCase):
             spec = importlib.util.spec_from_file_location('testphoto.nodes', ROOT / 'nodes.py')
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
-        self.assertEqual(mod.NODE_ID, 'MagichanLab_Krea2PhotoPromptBuilder')
+        self.assertEqual(mod.NODE_ID, 'MagichanLab_PhotoPromptBuilder')
         self.assertEqual(mod.NODE_CLASS_MAPPINGS, {
-            mod.NODE_ID: mod.Krea2PhotoPromptBuilder,
-            mod.REFERENCE_NODE_ID: mod.Krea2PhotoPromptReference,
-            mod.IMAGE_TO_TEXT_NODE_ID: mod.Krea2ImageToTextSave,
+            mod.NODE_ID: mod.PhotoPromptBuilder,
+            mod.REFERENCE_NODE_ID: mod.PhotoPromptReference,
+            mod.IMAGE_TO_TEXT_NODE_ID: mod.PhotoImageToTextSave,
         })
         self.assertEqual(mod.NODE_DISPLAY_NAME_MAPPINGS, {
-            mod.NODE_ID: 'Krea2 Photo Prompt Builder',
-            mod.REFERENCE_NODE_ID: 'Krea2 Photo Prompt Reference',
-            mod.IMAGE_TO_TEXT_NODE_ID: 'Krea2 Image to Text Save',
+            mod.NODE_ID: 'Photo Prompt Builder',
+            mod.REFERENCE_NODE_ID: 'Photo Prompt Reference',
+            mod.IMAGE_TO_TEXT_NODE_ID: 'Photo Image to Text Save',
         })
         output = mod.compose_prompt(
             {'subject': ' A woman ', 'appearance': 'black hair', 'lighting': '  '},
@@ -562,14 +562,14 @@ class TestCompose(unittest.TestCase):
         }, {})
         self.assertEqual(split, 'Clothing:\nWhite shirt\n\nHair & Makeup:\nShort hair'
                          '\n\nPosing:\nStanding\n\nExpression:\nSmiling')
-        inputs = mod.Krea2PhotoPromptBuilder.INPUT_TYPES()['required']
+        inputs = mod.PhotoPromptBuilder.INPUT_TYPES()['required']
         self.assertNotIn('history_limit', inputs)
         for field in ('appearance', 'hair_makeup', 'pose', 'expression'):
             self.assertIn(field, inputs)
             self.assertNotIn(f'use_{field}', inputs)
-        self.assertEqual(mod.Krea2PhotoPromptBuilder.INPUT_TYPES()['hidden'],
+        self.assertEqual(mod.PhotoPromptBuilder.INPUT_TYPES()['hidden'],
                          {'prompt': 'PROMPT', 'unique_id': 'UNIQUE_ID'})
-        builder = mod.Krea2PhotoPromptBuilder()
+        builder = mod.PhotoPromptBuilder()
         prompt = {'7': {'inputs': {'subject': ['2', 0], 'lighting': 'Soft light'}}}
         self.assertEqual(builder.build(prompt=prompt, unique_id='7', subject='External text',
                                        lighting='Soft light', auto_save_history=False),
@@ -601,7 +601,7 @@ class TestCompose(unittest.TestCase):
                 spec = importlib.util.spec_from_file_location('testreference.nodes', ROOT / 'nodes.py')
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
-            reference = mod.Krea2PhotoPromptReference()
+            reference = mod.PhotoPromptReference()
             self.assertEqual(set(reference.INPUT_TYPES()['required']), {'photo_id'})
             self.assertEqual(reference.INPUT_TYPES()['required']['photo_id'][0],
                              [mod.SELECT_PHOTO_ID, 'photo-1'])
@@ -679,7 +679,7 @@ class TestImages(unittest.TestCase):
             Image.new('RGB', (1200, 600), 'red').save(output / 'generated.webp')
             Image.new('RGB', (1200, 600), 'blue').save(output / 'unrelated.png')
             prompt = {
-                '1': {'class_type': 'MagichanLab_Krea2PhotoPromptBuilder',
+                '1': {'class_type': 'MagichanLab_PhotoPromptBuilder',
                       'inputs': {'photo_id': 'saved-1', 'subject': 'Portrait',
                                  'pose': ['9', 0]}},
                 '2': {'class_type': 'CLIPTextEncode', 'inputs': {'text': ['1', 0]}},
@@ -715,7 +715,7 @@ class TestImages(unittest.TestCase):
             Image.new('RGB', (64, 64), 'blue').save(output / 'generated.png')
             inputs = {'photo_id': 'saved', 'subject': 'Edited portrait',
                       'lighting': ['9', 0]}
-            prompt = {'1': {'class_type': 'MagichanLab_Krea2PhotoPromptBuilder',
+            prompt = {'1': {'class_type': 'MagichanLab_PhotoPromptBuilder',
                             'inputs': inputs},
                       '2': {'class_type': 'SaveImage', 'inputs': {'images': ['1', 0]}}}
             history_item = {'prompt': (0, 'prompt-2', prompt), 'outputs': {
@@ -739,7 +739,7 @@ class TestImages(unittest.TestCase):
             output.mkdir()
             images.IMAGE_DIR = root / 'images'
             (root / 'outside.png').write_bytes(b'outside')
-            prompt = {'1': {'class_type': 'MagichanLab_Krea2PhotoPromptBuilder',
+            prompt = {'1': {'class_type': 'MagichanLab_PhotoPromptBuilder',
                             'inputs': {'photo_id': 'saved'}},
                       '2': {'class_type': 'SaveImage', 'inputs': {'images': ['1', 0]}}}
             history_item = {'prompt': (0, 'prompt-2', prompt), 'outputs': {
